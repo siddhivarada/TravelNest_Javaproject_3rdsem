@@ -287,6 +287,30 @@ public class PackageManager {
         packages.add(new LuxuryPackage(
             "Luxury Goa Trip", goa, 10000, 5,
             "Luxury hotel, meals and activities"));
+
+        packages.add(new BudgetPackage(
+            "Budget Manali Trip", manali, 4500, 3,
+            "Guest house and local travel"));
+
+        packages.add(new StandardPackage(
+            "Standard Manali Trip", manali, 5600, 4,
+            "Hotel, breakfast and Solang Valley visit"));
+
+        packages.add(new LuxuryPackage(
+            "Luxury Manali Trip", manali, 8000, 5,
+            "Resort, all meals and adventure activities"));
+
+        packages.add(new BudgetPackage(
+            "Budget Kerala Trip", kerala, 5500, 3,
+            "Homestay and local travel"));
+
+        packages.add(new StandardPackage(
+            "Standard Kerala Trip", kerala, 7200, 4,
+            "Hotel, breakfast and backwater cruise"));
+
+        packages.add(new LuxuryPackage(
+            "Luxury Kerala Trip", kerala, 11000, 5,
+            "Houseboat stay, all meals and spa"));
     }
 
     private Destination findDestination(String name) {

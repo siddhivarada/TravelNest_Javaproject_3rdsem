@@ -15,6 +15,15 @@ public class TripCustomization implements Serializable {
         FLIGHT
     }
 
+    // Prices (static members: shared by every customization, shown on the screen too)
+    public static final double STANDARD_HOTEL_PER_NIGHT = 1000;   // per person
+    public static final double LUXURY_HOTEL_PER_NIGHT = 2500;     // per person
+    public static final double TRAIN_FARE = 800;                  // per person
+    public static final double FLIGHT_FARE = 3000;                // per person
+    public static final double SIGHTSEEING_PRICE = 500;           // per group
+    public static final double WATER_SPORTS_PRICE = 1500;         // per group
+    public static final double CRUISE_PRICE = 2000;               // per group
+
     private HotelCategory hotel;
     private TransportType transport;
     private int travellers;
@@ -51,17 +60,17 @@ public class TripCustomization implements Serializable {
 
     public double calculateExtraCost() {
         double hotelCost = 0;
-        if (hotel == HotelCategory.STANDARD) hotelCost = 1000;
-        if (hotel == HotelCategory.LUXURY) hotelCost = 2500;
+        if (hotel == HotelCategory.STANDARD) hotelCost = STANDARD_HOTEL_PER_NIGHT;
+        if (hotel == HotelCategory.LUXURY) hotelCost = LUXURY_HOTEL_PER_NIGHT;
 
         double transportCost = 0;
-        if (transport == TransportType.TRAIN) transportCost = 800;
-        if (transport == TransportType.FLIGHT) transportCost = 3000;
+        if (transport == TransportType.TRAIN) transportCost = TRAIN_FARE;
+        if (transport == TransportType.FLIGHT) transportCost = FLIGHT_FARE;
 
         double activityCost = 0;
-        if (sightseeing) activityCost += 500;
-        if (waterSports) activityCost += 1500;
-        if (cruise) activityCost += 2000;
+        if (sightseeing) activityCost += SIGHTSEEING_PRICE;
+        if (waterSports) activityCost += WATER_SPORTS_PRICE;
+        if (cruise) activityCost += CRUISE_PRICE;
 
         return travellers * days * hotelCost
                 + travellers * transportCost

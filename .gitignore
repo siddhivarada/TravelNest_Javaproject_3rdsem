@@ -3,6 +3,11 @@ out/
 bin/
 *.class
 
+# Records the app saves while you test it (they include passwords)
+data/customers.txt
+data/bookings.txt
+data/packages.dat
+
 # Editor and OS files
 .vscode/
 .idea/

@@ -55,3 +55,29 @@ The main [README](../../README.md) explains the whole project.
 - `AdminPanel` uses `shreyali.PackageManager` to manage destinations and packages.
 - `AdminPanel` uses `siddhi.BookingManager` for bookings, status and revenue.
 - Siddhi's `Booking` stores your `TripCustomization`, and the bill adds its extra cost. Keep its getters `public`.
+
+### Methods Siddhi's code calls
+
+Siddhi's booking code calls these methods on `TripCustomization`. Please keep these names, or the project won't compile:
+
+| Method | What it's used for |
+|---|---|
+| `getTravellers()` | Number of travellers |
+| `getDays()` | Number of days |
+| `calculateExtraCost()` | Extra charges for the **whole group**: hotel, transport and activities |
+| `getHotel()`, `getTransport()`, `isSightseeing()`, `isWaterSports()`, `isCruise()` | Writing "Your choices" on the bill, for example "Standard hotel, Bus, Sightseeing" |
+
+The bill works out: package price × travellers + `calculateExtraCost()`, plus 5% GST.
+
+### Methods you can use in AdminPanel
+
+These are ready in `siddhi.BookingManager`:
+
+| Method | What it does |
+|---|---|
+| `getAllBookings()` | Returns an `ArrayList<Booking>` with every booking |
+| `updateStatus(String bookingId, Booking.Status status)` | Changes a booking's status and saves it. Put the call inside `try { ... } catch (BookingManager.BookingException e) { ... }` and show `e.getMessage()` if it fails. |
+| `countBookings(Booking.Status status)` | How many bookings have that status |
+| `getTotalRevenue()` | Total amount from all bookings that aren't cancelled |
+
+For the bookings table, `siddhi.Booking` has these getters: `getBookingId()`, `getCustomerName()`, `getPackageName()`, `getTravelDate()`, `getTravellers()`, `getTotalAmount()` and `getStatus()`. `Booking.rupees(amount)` formats money as `₹19,320.00`, and `getBillText()` gives the full bill. `Booking.Status` has `CONFIRMED`, `COMPLETED` and `CANCELLED`.

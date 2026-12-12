@@ -36,7 +36,7 @@ The main [README](../../README.md) explains the whole project.
 - Keep all bookings in an `ArrayList<Booking>`.
 - Overload the search method, for example search by booking ID and search by customer.
 - Throw and catch an exception for an invalid or unavailable booking.
-- Bill = package price × number of travellers + extra charges from `TripCustomization`.
+- Bill = package price × number of travellers + extra charges from `TripCustomization`, plus 5% GST.
 - Call the package's price method through a `TravelPackage` reference. That's the polymorphism: each package type works out its own price.
 - Give the admin screen methods to list all bookings, update a booking's status and get the total revenue.
 - Save and load bookings and registered customers from files in the `data/` folder.

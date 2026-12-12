@@ -59,3 +59,14 @@ Destinations: Goa, Manali, Kerala
 
 - Siddhi's `Booking` uses your `TravelPackage`, so keep its getters `public`.
 - Shubhasmita's `AdminPanel` uses your `PackageManager` to add, update and remove destinations and packages.
+
+### Methods Siddhi's code calls
+
+Siddhi's booking code already calls these methods on `TravelPackage`. Please use exactly these names, or the project won't compile:
+
+| Method | What it returns |
+|---|---|
+| `public String getName()` | The package name, for example `"Standard Goa Trip"` |
+| `public double calculatePrice()` | The price for **one person**. Each subclass overrides it. |
+
+The booking code multiplies `calculatePrice()` by the number of travellers, so don't include travellers in it.
