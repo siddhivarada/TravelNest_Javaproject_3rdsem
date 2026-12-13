@@ -118,27 +118,55 @@ The first version uses files instead of a database. This keeps the project manag
 
 Every concept below is in the real code. Each of us should be able to point to the concepts in our own files during the viva.
 
-### Summary: the best example of each concept
+### Quick guide: which file to open for each concept
 
-| Concept | Where to point in the viva |
-|---|---|
-| Classes and objects | `Customer`, `Destination`, `TravelPackage`, `Booking`. Objects are created in `BookingManager.createBooking()` and `PackageManager.addSampleData()`. |
-| Encapsulation | Every model class has `private` fields with getters and setters. `Customer` has `checkPassword()` but no `getPassword()`, so no other class can read a password. |
-| Constructors and `this` | `Customer`'s constructor (`this.name = name`). `TripCustomization()` and `AdminPanel()` call another constructor with `this(...)`. |
-| Constructor overloading | `Booking` has a public constructor for new bookings and a private one for bookings loaded from the file. Also `TripCustomization`, `DestinationPanel` and `AdminPanel`. |
-| Inheritance | `BudgetPackage`, `StandardPackage` and `LuxuryPackage` extend `TravelPackage` and call `super(...)`. `BookingException` extends `Exception`. Every `*Panel` class extends `JPanel`. |
-| Method overriding | `calculatePrice()` and `getType()` in the three package classes. `toString()` in `Customer`, `Destination`, `TravelPackage` and `Booking`. |
-| Polymorphism (runtime) | `BookingManager.calculatePackageCost()` calls `calculatePrice()` on a `TravelPackage` reference, and Java runs the Budget, Standard or Luxury version. |
-| Method overloading | `BookingManager.search(String)` and `search(Customer)`, `PackageManager.searchPackages(String)` and `searchPackages(double)`, `TripCustomization.calculateExtraCost()` and `calculateExtraCost(int)`. |
-| Abstraction | Classes hide how they work: `createBooking()` checks, saves and numbers a booking in one call. Classes also implement interfaces (`Serializable`, `Icon`, `Scrollable`). See the note below about `abstract`. |
-| Interfaces | `TravelPackage`, `Destination` and `TripCustomization` implement `Serializable`. `GlyphIcon` implements `Icon`. `FitWidthPanel` implements `Scrollable`. |
-| Static members | `Booking.nextNumber` (gives every booking a unique ID), `Booking.GST_RATE`, the price constants in `TripCustomization`, and the helper methods in `CustomerPanel`. |
-| Enums | `Booking.Status` (CONFIRMED, COMPLETED, CANCELLED). `TripCustomization.HotelCategory` and `TransportType`. |
-| Exception handling | Our own `BookingException`, plus `try` / `catch` / `throw` / `throws`, multi-catch in `AdminPanel`, and try-with-resources in `BookingManager`. |
-| Collections and generics | `ArrayList<Booking>`, `ArrayList<Customer>`, `ArrayList<TravelPackage>`, `HashMap<String, JButton>`, `DefaultListModel<Destination>`. |
-| File handling | `BookingManager` reads and writes text files (`BufferedReader`, `BufferedWriter`). `PackageManager` saves objects (`ObjectOutputStream`, `ObjectInputStream`). |
-| Multithreading | `CustomerPanel.confirmBooking()` runs the payment on a new `Thread` with `Thread.sleep(2000)`, then updates the screen with `SwingUtilities.invokeLater()`. |
-| Event handling | `ActionListener` for buttons, `ChangeListener` for number boxes, `MouseAdapter` for hover effects and clickable cards. |
+If the examiner asks "show me inheritance" (or any other concept), open the file and line in this table. The links open the file at that line on GitHub and in VS Code.
+
+> The line numbers match the code as it is now. If you edit a file, check its line numbers again before the viva.
+
+#### OOP concepts
+
+| # | Concept | Open this file | What to show there | Whose file |
+|---|---|---|---|---|
+| 1 | Class and object | [Booking.java:19](src/siddhi/Booking.java#L19), then [BookingManager.java:175](src/siddhi/BookingManager.java#L175) | `public class Booking` is the class (the blueprint). `new Booking(...)` creates an object from it. | Siddhi |
+| 2 | Encapsulation | [Customer.java:11](src/siddhi/Customer.java#L11) | The fields are `private`. [Line 54](src/siddhi/Customer.java#L54) has `checkPassword()`, and there is no `getPassword()`, so no other class can read a password. | Siddhi |
+| 3 | Constructor and `this` | [Customer.java:16](src/siddhi/Customer.java#L16) | `this.name = name;` means "my field = the parameter". | Siddhi |
+| 4 | Constructor overloading | [Booking.java:55](src/siddhi/Booking.java#L55) and [Booking.java:76](src/siddhi/Booking.java#L76) | Two constructors: one for a new booking, one (`private`) for a booking loaded from the file. | Siddhi |
+| 5 | Constructor chaining `this(...)` | [TripCustomization.java:35](src/shubhasmita/TripCustomization.java#L35) | `TripCustomization()` calls the other constructor with `this(HotelCategory.BUDGET, TransportType.BUS, 1, 1)`. Also [AdminPanel.java:49](src/shubhasmita/AdminPanel.java#L49). | Shubhasmita |
+| 6 | Inheritance | [TravelPackage.java:92](src/shreyali/TravelPackage.java#L92) | `class BudgetPackage extends TravelPackage`. Standard is at [line 113](src/shreyali/TravelPackage.java#L113), Luxury at [line 134](src/shreyali/TravelPackage.java#L134). | Shreyali |
+| 7 | `super` | [TravelPackage.java:99](src/shreyali/TravelPackage.java#L99) | `super(name, destination, ...)` calls the parent class's constructor. | Shreyali |
+| 8 | Method overriding | [TravelPackage.java:70](src/shreyali/TravelPackage.java#L70), then [line 103](src/shreyali/TravelPackage.java#L103) | The parent's `calculatePrice()`, then the child's `@Override` version. Standard adds 25% ([line 124](src/shreyali/TravelPackage.java#L124)), Luxury adds 50% ([line 145](src/shreyali/TravelPackage.java#L145)). | Shreyali |
+| 9 | Runtime polymorphism | [BookingManager.java:123](src/siddhi/BookingManager.java#L123) | `travelPackage.calculatePrice()` is called on a `TravelPackage` variable, and Java runs the Budget, Standard or Luxury version. | Siddhi |
+| 9b | Parent reference, child object | [PackageManager.java:115](src/shreyali/PackageManager.java#L115) | `TravelPackage travelPackage;` then `= new BudgetPackage(...)`, `new LuxuryPackage(...)` or `new StandardPackage(...)`. | Shreyali |
+| 10 | Method overloading | [BookingManager.java:184](src/siddhi/BookingManager.java#L184) and [line 194](src/siddhi/BookingManager.java#L194) | `search(String bookingId)` and `search(Customer customer)`: same name, different parameters. | Siddhi |
+| 10b | Method overloading | [PackageManager.java:181](src/shreyali/PackageManager.java#L181) and [line 195](src/shreyali/PackageManager.java#L195) | `searchPackages(String)` and `searchPackages(double)`. | Shreyali |
+| 10c | Method overloading | [TripCustomization.java:61](src/shubhasmita/TripCustomization.java#L61) and [line 80](src/shubhasmita/TripCustomization.java#L80) | `calculateExtraCost()` and `calculateExtraCost(int days)`. | Shubhasmita |
+| 11 | Abstraction | [BookingManager.java:168](src/siddhi/BookingManager.java#L168) | Other classes just call `createBooking(...)`. The checking, numbering and saving are hidden inside. See the note below the tables. | Siddhi |
+| 12 | Interface | [Destination.java:5](src/shreyali/Destination.java#L5) | `implements Serializable`, so destinations can be saved to a file. | Shreyali |
+| 12b | Interface (our own class) | [CustomerPanel.java:1164](src/siddhi/CustomerPanel.java#L1164) | `GlyphIcon implements Icon` and writes all of `Icon`'s methods. | Siddhi |
+| 13 | Composition (has-a) | [Main.java:55](src/Main.java#L55) | `Main` has a `PackageManager`, a `BookingManager` and a `CustomerPanel`. Also: `AdminPanel` has an `Admin` ([AdminPanel.java:25](src/shubhasmita/AdminPanel.java#L25)). | Siddhi |
+| 14 | Access modifiers | [Booking.java:169](src/siddhi/Booking.java#L169) | `setStatus()` has no `public`, so only classes in the `siddhi` package can call it. | Siddhi |
+| 15 | Static variable | [Booking.java:34](src/siddhi/Booking.java#L34) | `nextNumber` is shared by all bookings, so each one gets the next ID: TN1001, TN1002 and so on. | Siddhi |
+| 16 | `static final` constants | [TripCustomization.java:19](src/shubhasmita/TripCustomization.java#L19) | Fixed prices such as `STANDARD_HOTEL_PER_NIGHT`. Also `GST_RATE` at [Booking.java:27](src/siddhi/Booking.java#L27). | Shubhasmita |
+| 17 | Static method | [Booking.java:145](src/siddhi/Booking.java#L145) | `rupees()` is called as `Booking.rupees(...)` without creating an object. | Siddhi |
+| 18 | Enum | [Booking.java:22](src/siddhi/Booking.java#L22) | `Status { CONFIRMED, COMPLETED, CANCELLED }`. Also `HotelCategory` and `TransportType` at [TripCustomization.java:6](src/shubhasmita/TripCustomization.java#L6). | Siddhi |
+| 19 | Nested class | [BookingManager.java:33](src/siddhi/BookingManager.java#L33) | `BookingException` is a `static` class inside `BookingManager`. Also `PackageData` at [PackageManager.java:350](src/shreyali/PackageManager.java#L350). | Siddhi |
+| 20 | Anonymous class | [DestinationPanel.java:244](src/shreyali/DestinationPanel.java#L244) | A `JPanel` with no class name that overrides `paintComponent()` to draw the picture. Also [CustomerPanel.java:140](src/siddhi/CustomerPanel.java#L140) (`isCellEditable`). | Shreyali |
+
+#### Other Java concepts
+
+| # | Concept | Open this file | What to show there | Whose file |
+|---|---|---|---|---|
+| 21 | Custom exception | [BookingManager.java:33](src/siddhi/BookingManager.java#L33) | `BookingException extends Exception`. It's thrown at [line 163](src/siddhi/BookingManager.java#L163) when the travel date isn't after today. | Siddhi |
+| 22 | `try` / `catch` | [CustomerPanel.java:668](src/siddhi/CustomerPanel.java#L668) | `confirmBooking()` catches `DateTimeParseException` ([line 673](src/siddhi/CustomerPanel.java#L673)) when the date is typed wrongly. | Siddhi |
+| 23 | Multi-catch | [AdminPanel.java:187](src/shubhasmita/AdminPanel.java#L187) | `catch (IllegalArgumentException \| IllegalStateException ex)`. Also [PackageManager.java:253](src/shreyali/PackageManager.java#L253). | Shubhasmita |
+| 24 | try-with-resources | [BookingManager.java:300](src/siddhi/BookingManager.java#L300) | `try (BufferedWriter writer = ...)` closes the file automatically. | Siddhi |
+| 25 | Collections and generics | [BookingManager.java:46](src/siddhi/BookingManager.java#L46) | `ArrayList<Customer>` and `ArrayList<Booking>`. Also `DefaultListModel<Destination>` at [AdminPanel.java:31](src/shubhasmita/AdminPanel.java#L31). | Siddhi |
+| 26 | File handling (text) | [BookingManager.java:300](src/siddhi/BookingManager.java#L300) and [line 316](src/siddhi/BookingManager.java#L316) | `BufferedWriter` saves `data/bookings.txt`. `BufferedReader` reads it back. | Siddhi |
+| 27 | File handling (objects) | [PackageManager.java:224](src/shreyali/PackageManager.java#L224) and [line 238](src/shreyali/PackageManager.java#L238) | `ObjectOutputStream` saves `data/packages.dat`. `ObjectInputStream` loads it. | Shreyali |
+| 28 | Multithreading | [CustomerPanel.java:691](src/siddhi/CustomerPanel.java#L691) | `new Thread(...)`, then `Thread.sleep(2000)` for the fake payment, then `SwingUtilities.invokeLater(...)` to update the screen. | Siddhi |
+| 29 | Event handling | [CustomizationPanel.java:79](src/shubhasmita/CustomizationPanel.java#L79) | `addActionListener` on radio buttons and check boxes. `addChangeListener` on the number boxes ([line 81](src/shubhasmita/CustomizationPanel.java#L81)). | Shubhasmita |
+| 30 | Arrays (and polymorphism) | [CustomizationPanel.java:74](src/shubhasmita/CustomizationPanel.java#L74) | A `JToggleButton[]` array holds both radio buttons and check boxes, because both are `JToggleButton`s. | Shubhasmita |
 
 > **Note on abstraction:** there is no `abstract` class in the project. If the viva asks for one, `TravelPackage` is the natural choice: the app only ever creates its three subclasses, so it could be marked `abstract` without changing anything else.
 
