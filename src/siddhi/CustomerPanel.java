@@ -68,20 +68,20 @@ public class CustomerPanel extends JPanel {
     private static final Font BUTTON_FONT = new Font("Segoe UI", Font.BOLD, 14);
 
     // Icons: each one is a character in Windows' built-in "Segoe MDL2 Assets" font
-    public static final char ICON_HOME = '';
-    public static final char ICON_PLANE = '';
-    public static final char ICON_LIST = '';
-    public static final char ICON_BILL = '';
-    public static final char ICON_LOGOUT = '';
-    public static final char ICON_ADMIN = '';
-    public static final char ICON_PIN = '';
-    public static final char ICON_PAY = '';
-    public static final char ICON_BACK = '';
-    public static final char ICON_NEXT = '';
-    public static final char ICON_CANCEL = '';
-    public static final char ICON_CALENDAR = '';
-    public static final char ICON_PEOPLE = '';
-    public static final char ICON_ADD = '';
+    public static final char ICON_HOME = '\uE80F';
+    public static final char ICON_PLANE = '\uE709';
+    public static final char ICON_LIST = '\uE8FD';
+    public static final char ICON_BILL = '\uE8A5';
+    public static final char ICON_LOGOUT = '\uF3B1';
+    public static final char ICON_ADMIN = '\uE7EF';
+    public static final char ICON_PIN = '\uE707';
+    public static final char ICON_PAY = '\uE8C7';
+    public static final char ICON_BACK = '\uE72B';
+    public static final char ICON_NEXT = '\uE72A';
+    public static final char ICON_CANCEL = '\uE711';
+    public static final char ICON_CALENDAR = '\uE787';
+    public static final char ICON_PEOPLE = '\uE716';
+    public static final char ICON_ADD = '\uE710';
     private static final String ICON_FONT = "Segoe MDL2 Assets";
     private static final boolean ICONS_INSTALLED = Arrays.asList(
             GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames()).contains(ICON_FONT);
@@ -721,7 +721,7 @@ public class CustomerPanel extends JPanel {
     private void showBill(Booking booking, boolean justBooked) {
         if (justBooked) {
             billTitleLabel.setText("Booking confirmed!");
-            billTitleLabel.setIcon(icon('', 26, PRIMARY));   // a tick
+            billTitleLabel.setIcon(icon('\uE73E', 26, PRIMARY));   // a tick
             billSubtitleLabel.setText("Your booking ID is " + booking.getBookingId()
                     + ". Keep it for any questions about your trip.");
         } else {

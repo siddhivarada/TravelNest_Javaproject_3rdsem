@@ -114,25 +114,141 @@ The first version uses files instead of a database. This keeps the project manag
 
 > Everyone should write code that works on **JDK 21**, even if they have a newer JDK installed. The `--release 21` option in the compile command below checks this.
 
-## 6. Java concepts and where we use them
+## 6. OOP and Java concepts, file by file
 
-We use the concepts from our Java syllabus in the real code. Each of us should be able to explain our own classes and methods in the viva.
+Every concept below is in the real code. Each of us should be able to point to the concepts in our own files during the viva.
 
-| Java concept | Example in TripNest | File(s) |
-|---|---|---|
-| Classes and objects | Customer, Destination, Booking | `Customer`, `Destination`, `Booking` |
-| Constructors | Setting up customer and package objects | `Customer`, `TravelPackage`, `TripCustomization` |
-| Encapsulation | Keeping customer and booking details private | `Customer`, `Booking`, `Admin` |
-| Inheritance | Different travel package types, and screens that extend `JPanel` | `TravelPackage`, all `*Panel` files |
-| Method overriding | Each package type calculates its price differently | `TravelPackage` |
-| Polymorphism | Calculating the price through a common `TravelPackage` reference | `TravelPackage`, `BookingManager` |
-| Method overloading | Different ways to search and book | `BookingManager`, `TripCustomization` |
-| ArrayList and generics | Keeping lists of packages and bookings | `PackageManager`, `BookingManager`, `AdminPanel` |
-| Exception handling | Handling invalid or unavailable bookings | `BookingManager` |
-| Enums | Booking status and hotel category | `Booking`, `TripCustomization` |
-| File handling | Saving and loading records | `BookingManager`, `PackageManager` |
-| Multithreading | Simulating booking confirmation in the background | `CustomerPanel` |
-| Event handling | Responding to button clicks and choices | all `*Panel` files |
+### Summary: the best example of each concept
+
+| Concept | Where to point in the viva |
+|---|---|
+| Classes and objects | `Customer`, `Destination`, `TravelPackage`, `Booking`. Objects are created in `BookingManager.createBooking()` and `PackageManager.addSampleData()`. |
+| Encapsulation | Every model class has `private` fields with getters and setters. `Customer` has `checkPassword()` but no `getPassword()`, so no other class can read a password. |
+| Constructors and `this` | `Customer`'s constructor (`this.name = name`). `TripCustomization()` and `AdminPanel()` call another constructor with `this(...)`. |
+| Constructor overloading | `Booking` has a public constructor for new bookings and a private one for bookings loaded from the file. Also `TripCustomization`, `DestinationPanel` and `AdminPanel`. |
+| Inheritance | `BudgetPackage`, `StandardPackage` and `LuxuryPackage` extend `TravelPackage` and call `super(...)`. `BookingException` extends `Exception`. Every `*Panel` class extends `JPanel`. |
+| Method overriding | `calculatePrice()` and `getType()` in the three package classes. `toString()` in `Customer`, `Destination`, `TravelPackage` and `Booking`. |
+| Polymorphism (runtime) | `BookingManager.calculatePackageCost()` calls `calculatePrice()` on a `TravelPackage` reference, and Java runs the Budget, Standard or Luxury version. |
+| Method overloading | `BookingManager.search(String)` and `search(Customer)`, `PackageManager.searchPackages(String)` and `searchPackages(double)`, `TripCustomization.calculateExtraCost()` and `calculateExtraCost(int)`. |
+| Abstraction | Classes hide how they work: `createBooking()` checks, saves and numbers a booking in one call. Classes also implement interfaces (`Serializable`, `Icon`, `Scrollable`). See the note below about `abstract`. |
+| Interfaces | `TravelPackage`, `Destination` and `TripCustomization` implement `Serializable`. `GlyphIcon` implements `Icon`. `FitWidthPanel` implements `Scrollable`. |
+| Static members | `Booking.nextNumber` (gives every booking a unique ID), `Booking.GST_RATE`, the price constants in `TripCustomization`, and the helper methods in `CustomerPanel`. |
+| Enums | `Booking.Status` (CONFIRMED, COMPLETED, CANCELLED). `TripCustomization.HotelCategory` and `TransportType`. |
+| Exception handling | Our own `BookingException`, plus `try` / `catch` / `throw` / `throws`, multi-catch in `AdminPanel`, and try-with-resources in `BookingManager`. |
+| Collections and generics | `ArrayList<Booking>`, `ArrayList<Customer>`, `ArrayList<TravelPackage>`, `HashMap<String, JButton>`, `DefaultListModel<Destination>`. |
+| File handling | `BookingManager` reads and writes text files (`BufferedReader`, `BufferedWriter`). `PackageManager` saves objects (`ObjectOutputStream`, `ObjectInputStream`). |
+| Multithreading | `CustomerPanel.confirmBooking()` runs the payment on a new `Thread` with `Thread.sleep(2000)`, then updates the screen with `SwingUtilities.invokeLater()`. |
+| Event handling | `ActionListener` for buttons, `ChangeListener` for number boxes, `MouseAdapter` for hover effects and clickable cards. |
+
+> **Note on abstraction:** there is no `abstract` class in the project. If the viva asks for one, `TravelPackage` is the natural choice: the app only ever creates its three subclasses, so it could be marked `abstract` without changing anything else.
+
+### Siddhi: `src/siddhi/` and `src/Main.java`
+
+**`Customer.java`**
+- **Encapsulation:** `private` name, email, phone and password. There's no `getPassword()`, only `checkPassword()`.
+- **Constructor and `this`:** `this.name = name;` and the other fields.
+- **Static method:** `fromFileLine()` builds a `Customer` from one line of the file.
+- **Overriding:** `toString()`.
+
+**`Booking.java`**
+- **Objects as parameters:** the constructor takes a `Customer`, a `TravelPackage` and a `TripCustomization`.
+- **Constructor overloading:** a public constructor for new bookings, and a private `Booking(String[] parts)` for bookings loaded from the file.
+- **Enum:** `Status` with CONFIRMED, COMPLETED and CANCELLED.
+- **Static members:** `nextNumber` gives IDs TN1001, TN1002 and so on. `GST_RATE`, `DATE_FORMAT`, `rupees()` and `describeChoices()` are static too.
+- **Encapsulation and access modifiers:** `setStatus()` has no `public`, so only `BookingManager` (same package) can change a status, and every change gets saved.
+- **Overriding:** `toString()`.
+
+**`BookingManager.java`**
+- **Custom exception and inheritance:** `BookingException extends Exception`, a nested `static` class.
+- **Exception handling:** `throw new BookingException(...)` for bad input. Methods declare `throws BookingException`. An `IOException` is caught and passed on as a `BookingException`.
+- **Method overloading:** `search(String bookingId)` and `search(Customer customer)`.
+- **Polymorphism:** `calculatePackageCost()` calls `travelPackage.calculatePrice()`.
+- **ArrayList and generics:** `ArrayList<Customer>` and `ArrayList<Booking>`.
+- **File handling:** `writeLines()` with `BufferedWriter` / `FileWriter` and `readLines()` with `BufferedReader` / `FileReader`, both in try-with-resources.
+- **Encapsulation:** `getAllBookings()` returns a copy of the list, so other classes can't change the real one.
+
+**`CustomerPanel.java`**
+- **Inheritance:** `CustomerPanel extends JPanel`. `FitWidthPanel extends JPanel`.
+- **Interfaces:** `GlyphIcon implements Icon`, and `FitWidthPanel implements Scrollable`.
+- **Anonymous classes and overriding:**
+  - a `DefaultTableModel` that overrides `isCellEditable()`
+  - a table renderer that overrides `getTableCellRendererComponent()` to colour the Status column
+  - a `JLabel` that overrides `paintComponent()` to draw circles
+  - `MouseAdapter`s that override `mouseEntered()` and `mouseExited()`
+- **Method overloading:** `createButton(String, boolean)` and `createButton(String, boolean, char)`.
+- **Multithreading:** `confirmBooking()` (see the summary).
+- **Exception handling:** `DateTimeParseException` for a badly typed date, and `BookingException` for invalid bookings.
+- **Event handling:** `ActionListener`s on every button.
+
+**`Main.java`**
+- **Composition (has-a):** `Main` has a `PackageManager`, a `BookingManager` and a `CustomerPanel`, and connects all the panels.
+- **Collections:** `HashMap<String, JComponent>` for open pages and `HashMap<String, JButton>` for sidebar links.
+- **Method references:** `this::onPackageChosen` is passed to `DestinationPanel` so it can call back into `Main`.
+- **Event handling:** an anonymous `MouseAdapter` for the sidebar hover effect.
+
+### Shreyali: `src/shreyali/`
+
+**`Destination.java`**
+- **Encapsulation:** `private` fields with getters and setters.
+- **Constructor and `this`:** one constructor sets all five fields.
+- **Interface:** `implements Serializable`, so destinations can be saved to a file.
+- **Overriding:** `toString()`.
+
+**`TravelPackage.java`**
+- **Inheritance:** `BudgetPackage`, `StandardPackage` and `LuxuryPackage` extend `TravelPackage`, and each constructor calls `super(...)`.
+- **Method overriding:** each subclass overrides `calculatePrice()` (Budget: base price, Standard: +25%, Luxury: +50%) and `getType()`.
+- **Polymorphism:** `getPrice()` calls `calculatePrice()`, which runs the subclass's version.
+- **Encapsulation:** `private` fields with getters and setters.
+- **Interface:** `implements Serializable`.
+
+**`PackageManager.java`**
+- **Method overloading:** `addPackage(TravelPackage)` and `addPackage(String type, ...)`, `searchPackages(String)` and `searchPackages(double)`, `removePackage(String)` and `removePackage(String, String)`.
+- **Polymorphism:** `addPackage(String type, ...)` creates a `BudgetPackage`, `StandardPackage` or `LuxuryPackage` and stores it in a `TravelPackage` variable.
+- **ArrayList and generics:** `ArrayList<Destination>` and `ArrayList<TravelPackage>`.
+- **File handling:** `saveToFile()` with `ObjectOutputStream`, and `loadFromFile()` with `ObjectInputStream`.
+- **Exception handling:** throws `IllegalArgumentException` for bad input. Uses a multi-catch for `IOException | ClassNotFoundException`.
+- **Nested class:** `PackageData implements Serializable`.
+
+**`DestinationPanel.java`**
+- **Inheritance:** `extends JPanel`.
+- **Constructor overloading:** `DestinationPanel(PackageManager)` calls `this(packageManager, null)`.
+- **Anonymous class and overriding:** `createPicture()` overrides `paintComponent()` to draw the destination's picture.
+- **Polymorphism:** each package card calls `calculatePrice()` and `getType()`, and the subclass's version runs.
+- **Event handling:** clicking a destination card, and the "Choose this package" button.
+- **Static method:** `createPicture()` is also used by Siddhi's dashboard.
+
+### Shubhasmita: `src/shubhasmita/`
+
+**`TripCustomization.java`**
+- **Enums:** `HotelCategory` (BUDGET, STANDARD, LUXURY) and `TransportType` (BUS, TRAIN, FLIGHT).
+- **Static members:** price constants such as `STANDARD_HOTEL_PER_NIGHT` and `FLIGHT_FARE`.
+- **Constructor overloading:** `TripCustomization()` calls `this(HotelCategory.BUDGET, TransportType.BUS, 1, 1)`.
+- **Method overloading:** `calculateExtraCost()` and `calculateExtraCost(int days)`.
+- **Encapsulation:** `setTravellers()` and `setDays()` never allow a value below 1.
+- **Interface:** `implements Serializable`.
+
+**`Admin.java`**
+- **Encapsulation:** `private` username and password, with getters and setters.
+- **Constructor and `this`:** sets the username and password.
+- **Conditions:** `validateLogin()` checks both values. `AdminPanel` then uses `if` / `else` on the result.
+
+**`CustomizationPanel.java`**
+- **Inheritance:** `extends JPanel`.
+- **Polymorphism:** radio buttons and check boxes are kept in one `JToggleButton[]` array (their shared parent class), and all get the same listener.
+- **Enums:** each radio button sets a `HotelCategory` or `TransportType` value.
+- **Event handling:** `ActionListener` for radio buttons and check boxes, and `ChangeListener` for the travellers and days boxes.
+- **Object interaction:** one `TripCustomization` object holds all the choices.
+
+**`AdminPanel.java`**
+- **Inheritance:** `extends JPanel`.
+- **Constructor overloading:** `AdminPanel()` calls `this(new PackageManager(), new BookingManager())`.
+- **Composition and object interaction:** it uses `Admin` for the login, Shreyali's `PackageManager` and Siddhi's `BookingManager`.
+- **Exception handling:**
+  - a multi-catch for `IllegalArgumentException | IllegalStateException`
+  - `NumberFormatException` when the price or days aren't numbers
+  - `BookingManager.BookingException` when a status update fails
+- **Generics:** `DefaultListModel<Destination>`, `JList<TravelPackage>` and `JComboBox<Booking.Status>`.
+- **Event handling:** every Add, Update, Remove and View bill button.
 
 ## 7. Team and modules
 
